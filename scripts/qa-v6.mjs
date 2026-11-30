@@ -20,7 +20,7 @@ const viewports = [
   [320, 700], [390, 844], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]
 ];
 // Ranked by documented engineering impact, not merge timestamp.
-const expected = ['6367', '195564', '6422', '6434', '2797', '2763', '10057', '6349', '2806', '6301', '75', '6388', '6373', '6337', '6332', '6324'];
+const expected = ['195578', '6367', '195564', '6422', '6434', '2797', '2763', '10057', '6349', '2806', '6301', '75', '6388', '6373', '6337', '6332', '6324'];
 let errors = [];
 let tests = 0;
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
@@ -53,19 +53,20 @@ try {
       if (info.h1 && (info.h1.left < -2 || info.h1.right > width + 2)) broken.push('h1 clipped');
       if (info.rows !== expected.length) broken.push('proofRows=' + info.rows);
       if (p.kind === 'home') {
-        if ((await page.locator('.as-figure').innerText()).trim() !== '17') broken.push('incorrect hero merge count');
-        if ((await page.locator('.stats-inner .stat').first().innerText()).indexOf('17') === -1) broken.push('incorrect stats merge count');
+        if ((await page.locator('.as-figure').innerText()).trim() !== '18') broken.push('incorrect hero merge count');
+        if ((await page.locator('.stats-inner .stat').first().innerText()).indexOf('18') === -1) broken.push('incorrect stats merge count');
+        if ((await page.locator('.stats-inner .stat strong').nth(1).innerText()).trim() !== '17') broken.push('incorrect engineering count');
       }
       const visibleOrder = await page.locator('.proof-row').evaluateAll(nodes => nodes.map(el => (el.getAttribute('href').match(/\/pull\/(\d+)/) || [])[1]));
       if (visibleOrder.join(',') !== expected.join(',')) broken.push('priority order=' + visibleOrder.join(','));
       if (p.kind === 'work') {
-        const caseOrder = await page.locator('section.case-block[id="flutter"],section.case-block[id="dtd-sockets"],section.case-block[id="dtd"],section.case-block[id="ci"]').evaluateAll(nodes => nodes.map(el => el.id));
-        if (caseOrder.join(',') !== 'flutter,dtd-sockets,dtd,ci') broken.push('case study order=' + caseOrder.join(','));
+        const caseOrder = await page.locator('section.case-block[id="flutter-web-list"],section.case-block[id="flutter"],section.case-block[id="dtd-sockets"],section.case-block[id="dtd"],section.case-block[id="ci"]').evaluateAll(nodes => nodes.map(el => el.id));
+        if (caseOrder.join(',') !== 'flutter-web-list,flutter,dtd-sockets,dtd,ci') broken.push('case study order=' + caseOrder.join(','));
         if (!(await page.locator('#test-explorer .case-link[href*="/pull/6388"]').count())) broken.push('missing Test Explorer case study');
-        for (const [section, pr] of [['test-helpers','6422'], ['sdk-path','6434'], ['network-responsive','10057'], ['analytics-fallback','2806']]) {
+        for (const [section, pr] of [['flutter-web-list','195578'], ['test-helpers','6422'], ['sdk-path','6434'], ['network-responsive','10057'], ['analytics-fallback','2806']]) {
           if (!(await page.locator('#' + section + ' .case-link[href*="/pull/' + pr + '"]').count())) broken.push('missing case study ' + pr);
         }
-        if ((await page.locator('section.case-block').count()) !== 11) broken.push('expected 9 engineering studies + 2 product/client cards');
+        if ((await page.locator('section.case-block').count()) !== 12) broken.push('expected 10 engineering studies + 2 product/client cards');
       }
 
       if (info.hasImage) broken.push('unexpected image');
