@@ -1,0 +1,19 @@
+name: cleanup
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove temporary workflows
+        run: |
+          set -euo pipefail
+          git config user.name "asset-sync"
+          git config user.email "asset-sync@users.noreply.github.com"
+          git rm -q .github/workflows/8-sync.yml .github/workflows/9-sync2.yml
+          shopt -s nullglob
+          for f in .github/workflows/*cleanup.yml; do git rm -q "$f"; done
+          git commit -m "Remove temporary asset-sync workflows"
+          git push
